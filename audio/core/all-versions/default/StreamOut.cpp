@@ -634,7 +634,7 @@ Result StreamOut::doUpdateSourceMetadataV7(const SourceMetadata& sourceMetadata)
 
 #if MAJOR_VERSION <= 6
 Return<void> StreamOut::updateSourceMetadata(const SourceMetadata& sourceMetadata) {
-    if (mStream->update_source_metadata == nullptr) {
+    if (mDevice->version() < AUDIO_DEVICE_API_VERSION_3_0 || mStream->update_source_metadata == nullptr) {
         return Void();  // not supported by the HAL
     }
     (void)doUpdateSourceMetadata(sourceMetadata);
@@ -725,7 +725,7 @@ Return<Result> StreamOut::setPlaybackRateParameters(const PlaybackRate& playback
 }
 
 Return<Result> StreamOut::setEventCallback(const sp<IStreamOutEventCallback>& callback) {
-    if (mStream->set_event_callback == nullptr) return Result::NOT_SUPPORTED;
+    if (mDevice->version() < AUDIO_DEVICE_API_VERSION_3_0 || mStream->set_event_callback == nullptr) return Result::NOT_SUPPORTED;
     int result = mStream->set_event_callback(mStream, StreamOut::asyncEventCallback, this);
     if (result == 0) {
         mEventCallback = callback;
