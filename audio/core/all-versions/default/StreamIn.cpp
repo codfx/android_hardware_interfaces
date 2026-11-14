@@ -525,7 +525,7 @@ Result StreamIn::doUpdateSinkMetadataV7(const SinkMetadata& sinkMetadata) {
 
 #if MAJOR_VERSION <= 6
 Return<void> StreamIn::updateSinkMetadata(const SinkMetadata& sinkMetadata) {
-    if (mStream->update_sink_metadata == nullptr) {
+    if (mDevice->version() < AUDIO_DEVICE_API_VERSION_3_0 || mStream->update_sink_metadata == nullptr) {
         return Void();  // not supported by the HAL
     }
     (void)doUpdateSinkMetadata(sinkMetadata);
@@ -553,7 +553,7 @@ Return<void> StreamIn::getActiveMicrophones(getActiveMicrophones_cb _hidl_cb) {
     audio_microphone_characteristic_t mic_array[AUDIO_MICROPHONE_MAX_COUNT];
 
     hidl_vec<MicrophoneInfo> microphones;
-    if (mStream->get_active_microphones != NULL &&
+    if (mDevice->version() >= AUDIO_DEVICE_API_VERSION_3_0 && mStream->get_active_microphones != NULL &&
         mStream->get_active_microphones(mStream, &mic_array[0], &actual_mics) == 0) {
         microphones.resize(actual_mics);
         for (size_t i = 0; i < actual_mics; ++i) {
@@ -569,7 +569,7 @@ Return<void> StreamIn::getActiveMicrophones(getActiveMicrophones_cb _hidl_cb) {
 
 #if MAJOR_VERSION >= 5
 Return<Result> StreamIn::setMicrophoneDirection(MicrophoneDirection direction) {
-    if (mStream->set_microphone_direction == nullptr) {
+    if (mDevice->version() < AUDIO_DEVICE_API_VERSION_3_0 || mStream->set_microphone_direction == nullptr) {
         return Result::NOT_SUPPORTED;
     }
     if (!common::utils::isValidHidlEnum(direction)) {
@@ -583,7 +583,7 @@ Return<Result> StreamIn::setMicrophoneDirection(MicrophoneDirection direction) {
 }
 
 Return<Result> StreamIn::setMicrophoneFieldDimension(float zoom) {
-    if (mStream->set_microphone_field_dimension == nullptr) {
+    if (mDevice->version() < AUDIO_DEVICE_API_VERSION_3_0 || mStream->set_microphone_field_dimension == nullptr) {
         return Result::NOT_SUPPORTED;
     }
     if (std::isnan(zoom) || zoom < -1 || zoom > 1) {

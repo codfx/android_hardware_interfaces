@@ -499,7 +499,7 @@ Return<void> Device::getMicrophones(getMicrophones_cb _hidl_cb) {
     audio_microphone_characteristic_t mic_array[AUDIO_MICROPHONE_MAX_COUNT];
 
     hidl_vec<MicrophoneInfo> microphones;
-    if (mDevice->get_microphones != NULL &&
+    if (version() >= AUDIO_DEVICE_API_VERSION_3_0 && mDevice->get_microphones != NULL &&
         mDevice->get_microphones(mDevice, &mic_array[0], &actual_mics) == 0) {
         microphones.resize(actual_mics);
         for (size_t i = 0; i < actual_mics; ++i) {
